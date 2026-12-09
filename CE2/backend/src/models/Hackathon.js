@@ -26,6 +26,11 @@ const hackathonSchema = new mongoose.Schema({
         name: String,
         email: String,
         skill: String
+    }],
+    teamExclusions: [{
+        _id: false,
+        studentId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+        fromTeamId: { type: mongoose.Schema.Types.ObjectId, ref: "Team", required: true }
     }]
 }, { timestamps: true });
 

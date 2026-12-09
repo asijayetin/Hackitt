@@ -25,7 +25,8 @@ function chooseTeam(teams, skill) {
 
 async function updateHackathonTeams(hackathon) {
     const teams = await Team.find({ hackathonId: hackathon._id }).sort({ createdAt: 1 });
-    const assignedIds = new Set();
+    const excludedIds = new Set((hackathon.teamExclusions || []).map(function (entry) { return String(entry.studentId); }));
+    const assignedIds = new Set(excludedIds);
     teams.forEach(function (team) {
         team.members.forEach(function (member) {
             assignedIds.add(String(member.userId));
@@ -75,11 +76,12 @@ async function updateHackathonTeams(hackathon) {
         assignedIds.add(String(person.userId));
     }
 
+    const teamMemberCount = teams.reduce(function (total, team) { return total + team.members.length; }, 0);
     return {
         teamCount: teams.length,
-        assignedCount: assignedIds.size,
-        waitingCount: 0
+        assignedCount: teamMemberCount,
+        waitingCount: excludedIds.size
     };
 }
 
-module.exports = { updateHackathonTeams };
+module.exports = { updateHackathonTeams, chooseTeam };
