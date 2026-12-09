@@ -2,10 +2,32 @@ import React, { useCallback, useState } from 'react';
 import { api } from './apiClient.js';
 import Workspace from './Workspace.jsx';
 
+const routes=['home','login','signup','dashboard','hackathons','teams','participants','history','profile'];
+const legacyRoutes={
+ 'index.html':'home',
+ 'login.html':'login',
+ 'signup.html':'signup',
+ 'student.html':'dashboard',
+ 'organizer.html':'dashboard',
+ 'hackathon.html':'hackathons',
+ 'hackathons.html':'hackathons',
+ 'generate_team.html':'teams',
+ 'check.html':'teams',
+ 'organizer-teams.html':'teams',
+ 'participants.html':'participants',
+ 'profile-organizer.html':'profile',
+ 'profile-student.html':'profile'
+};
+function initialPage(){
+ const hashRoute=window.location.hash.slice(1);
+ if(routes.includes(hashRoute))return hashRoute;
+ const legacyPage=window.location.pathname.split('/').pop().toLowerCase();
+ return legacyRoutes[legacyPage]||'home';
+}
+
 export default function App(){
  const [user,setUser]=useState(()=>JSON.parse(sessionStorage.getItem('currentUser')||'null'));
- const routes=['home','login','signup','dashboard','hackathons','teams','participants','history','profile'];
- const [page,setPage]=useState(()=>{const route=location.hash.slice(1);return routes.includes(route)?route:'home'});
+ const [page,setPage]=useState(initialPage);
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
  const go=next=>{setPage(next);location.hash=next;setNotice('')};
