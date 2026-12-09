@@ -1844,3 +1844,9 @@ button.secondary-btn:hover {
             none;
     }
 }
+
+/* Student event filters clarify per-event registration and team assignment. */
+.hackathon-filter-bar{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 24px}
+.hackathon-filter-bar button{padding:10px 15px;border:1px solid #26383a;border-radius:999px;background:#101719;color:#c4d0d0;cursor:pointer;font:inherit;font-size:14px}
+.hackathon-filter-bar button:hover,.hackathon-filter-bar button.active{border-color:#00d6e6;background:#06282b;color:#00e7f3}
+.student-hackathons-section .hackathon-status.joined{max-width:55%;text-align:center;line-height:1.35}
