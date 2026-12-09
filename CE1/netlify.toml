@@ -1,0 +1,17 @@
+[build]
+  publish = ".."
+
+[[redirects]]
+  from = "/"
+  to = "/CE1/Frontend/index.html"
+  status = 200
+
+[[redirects]]
+  from = "/favicon.svg"
+  to = "/CE1/Frontend/favicon.svg"
+  status = 200
+
+[[redirects]]
+  from = "/hackitt-icon-v4.svg"
+  to = "/CE1/Frontend/hackitt-icon-v4.svg"
+  status = 200

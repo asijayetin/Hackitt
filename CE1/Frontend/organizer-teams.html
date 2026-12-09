@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="/hackitt-icon-v4.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Teams | Hackitt</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+
+<body>
+    <header class="navbar">
+        <div class="logo">Hackitt</div>
+        <nav class="nav-links">
+            <a href="organizer.html">Dashboard</a>
+            <a href="participants.html">Participants</a>
+            <a href="profile-organizer.html">Profile</a>
+            <a href="#" id="logoutBtn" class="nav-btn">Log Out</a>
+        </nav>
+    </header>
+
+    <main class="organizer-dashboard">
+        <section class="dashboard-header">
+            <p class="small-heading">TEAM MANAGEMENT</p>
+            <h1>Saved Teams</h1>
+            <p>Review team assignments and member skills saved in MongoDB.</p>
+            <div class="saved-team-summary" id="teamSummary" aria-live="polite">Loading teams...</div>
+        </section>
+
+        <section id="savedTeams" class="saved-teams-grid"></section>
+
+        <section class="team-request-section" id="requests">
+            <div class="dashboard-header">
+                <p class="small-heading">STUDENT SUPPORT</p>
+                <h2>Team Change Requests</h2>
+                <p id="requestSummary" aria-live="polite">Loading requests...</p>
+                <button type="button" class="secondary-btn" id="refreshRequests">Refresh requests</button>
+            </div>
+            <div id="teamRequests" class="saved-teams-grid" aria-live="polite"></div>
+        </section>
+    </main>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/organizer-teams.js"></script>
+</body>
+
+</html>

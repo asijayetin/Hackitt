@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="/hackitt-icon-v4.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Check Team | Hackitt</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            Hackitt
+        </div>
+
+        <nav class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="student.html">Dashboard</a>
+            <a href="check.html">Check Team</a>
+            <a href="profile-student.html">Profile</a>
+            <a href="#" id="navLogoutBtn" class="nav-btn">Log Out</a>
+        </nav>
+
+    </header>
+
+
+    <main class="student-dashboard">
+
+        <section class="dashboard-header">
+
+            <p class="small-heading">
+                TEAM MATCHING
+            </p>
+
+            <h1>
+                Check Your <span>Team</span>
+            </h1>
+
+            <p>
+                Your organizer assigns teams based on participant skills. Check your teammates here.
+            </p>
+
+        </section>
+
+
+        <section id="teamList" class="student-team-results" aria-live="polite">
+
+        </section>
+
+    </main>
+
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/find_team.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="/hackitt-icon-v4.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | Hackitt</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/profile.css">
+</head>
+
+<body>
+
+    <header class="navbar">
+
+        <div class="logo">
+            Hackitt
+        </div>
+
+        <nav class="nav-links">
+
+            <a href="index.html">
+                Home
+            </a>
+
+            <a href="student.html" id="navDashboardBtn">
+                Dashboard
+            </a>
+
+            <a href="profile-student.html" id="navProfileBtn">
+                Profile
+            </a>
+
+            <a href="#" id="navLogoutBtn" class="nav-btn">
+                Log Out
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <section class="profile-page">
+
+        <div class="profile-layout">
+
+            <aside class="profile-card">
+
+                <div class="profile-avatar" id="profileStudentAvatar">
+                    AS
+                </div>
+
+
+                <h1 id="profileStudentName"></h1>
+
+
+                <span class="profile-role-badge">
+                    Student
+                </span>
+
+
+                <p class="profile-bio">
+                    Computer Science undergrad who loves building
+                    full-stack products fast. Looking for a team
+                    that ships.
+                </p>
+
+
+                <a href="#" class="profile-edit-btn" id="editProfileBtn">
+                    Edit Profile
+                </a>
+
+
+                <div class="profile-contact">
+
+                    <div class="profile-contact-item">
+
+                        <span class="icon">&#9993;</span>
+
+                        <a href="#" id="profileStudentEmail">
+                            student@example.com
+                        </a>
+
+                    </div>
+
+
+                    <div class="profile-contact-item">
+
+                        <span class="icon">&#128187;</span>
+
+                        <a href="#" target="_blank">
+                            github.com
+                        </a>
+
+                    </div>
+
+
+                    <div class="profile-contact-item">
+
+                        <span class="icon">&#128279;</span>
+
+                        <a href="#" target="_blank">
+                            linkedin.com
+                        </a>
+
+                    </div>
+
+
+                    <div class="profile-contact-item">
+
+                        <span class="icon">&#127968;</span>
+
+                        <span>
+                            Punjab, India
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </aside>
+
+
+            <div class="profile-main">
+
+
+                <!-- Joined hackathon status is loaded from the backend. -->
+
+                <div class="team-status-banner">
+
+                    <div>
+
+                        <h4 id="teamBannerTitle">
+                            Find an open hackathon
+                        </h4>
+
+                        <p id="teamBannerText">
+                            Browse events and join one from your dashboard.
+                        </p>
+
+                    </div>
+
+
+                    <a href="student.html#openHackathons" class="primary-btn" id="teamBannerBtn">
+                        Browse Hackathons
+                    </a>
+
+                </div>
+
+
+                <!-- Stats -->
+
+                <div class="profile-stats">
+
+                    <div class="stat-box">
+
+                        <span class="stat-number">
+                            5
+                        </span>
+
+                        <span class="stat-label">
+                            Hackathons Joined
+                        </span>
+
+                    </div>
+
+
+                    <div class="stat-box">
+
+                        <span class="stat-number">
+                            3
+                        </span>
+
+                        <span class="stat-label">
+                            Teams Formed
+                        </span>
+
+                    </div>
+
+
+                    <div class="stat-box">
+
+                        <span class="stat-number">
+                            8
+                        </span>
+
+                        <span class="stat-label">
+                            Skills Listed
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Skills -->
+
+                <div class="profile-section">
+
+                    <h3>
+                        Skills
+                    </h3>
+
+                    <div class="skills-list">
+
+                        <span class="skill-tag">
+                            React
+                        </span>
+
+                        <span class="skill-tag">
+                            Node.js
+                        </span>
+
+                        <span class="skill-tag">
+                            Python
+                        </span>
+
+                        <span class="skill-tag">
+                            UI/UX Design
+                        </span>
+
+                        <span class="skill-tag">
+                            MongoDB
+                        </span>
+
+                        <span class="skill-tag level-learning">
+                            Machine Learning
+                        </span>
+
+                        <span class="skill-tag level-learning">
+                            Figma
+                        </span>
+
+                        <span class="skill-tag level-learning">
+                            Solidity
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <!-- About -->
+
+                <div class="profile-section">
+
+                    <h3>
+                        About
+                    </h3>
+
+                    <p class="section-description">
+                        3rd year CS student at Thapar Institute.
+                        I mainly build with the MERN stack and enjoy
+                        working on product-focused projects over pure
+                        algorithm challenges. Comfortable taking on
+                        frontend or backend depending on what the team needs.
+                    </p>
+
+                </div>
+
+
+                <!-- Hackathon History -->
+
+                <div class="profile-section">
+
+                    <h3>
+                        Hackathon History
+                    </h3>
+
+                    <p class="section-description">The first two entries are sample winners for the demo. Your joined hackathons and saved winners appear here automatically.</p>
+
+
+                    <div class="hackathon-history-list" id="hackathonHistoryList">
+
+                    <div class="history-item" data-sample-hackathon="Hackitt Winter Sprint 2026">
+
+                        <div class="history-info">
+
+                            <h4>
+                                Hackitt Winter Sprint 2026
+                            </h4>
+
+                            <p>
+                                Team: CodeCrafters &middot;
+                                Role: Frontend
+                            </p>
+                            <p>Example result: 1st place · ₹10,000</p>
+                            <p>2nd: PixelPioneers · ₹5,000</p>
+                            <p>3rd: StackSquad · ₹3,000</p>
+                            <p>Prize pool: ₹10,000 · ₹5,000 · ₹3,000</p>
+
+                        </div>
+
+                        <span class="history-status completed">
+                            Completed
+                        </span>
+
+                    </div>
+
+
+                    <div class="history-item" data-sample-hackathon="Smart India Hackathon">
+
+                        <div class="history-info">
+
+                            <h4>
+                                Smart India Hackathon
+                            </h4>
+
+                            <p>
+                                Team: ByteForce &middot;
+                                Role: Full Stack
+                            </p>
+                            <p>Example result: 1st place · ₹10,000</p>
+                            <p>2nd: BuildMinds · ₹5,000</p>
+                            <p>3rd: DebugCrew · ₹3,000</p>
+                            <p>Prize pool: ₹10,000 · ₹5,000 · ₹3,000</p>
+
+                        </div>
+
+                        <span class="history-status completed">
+                            Completed
+                        </span>
+
+                    </div>
+
+
+                    <div class="history-item" data-sample-hackathon="Hackitt Summer Jam 2026">
+
+                        <div class="history-info">
+
+                            <h4>
+                                Hackitt Summer Jam 2026
+                            </h4>
+
+                            <p>
+                                Registration open &middot;
+                                Team not yet assigned
+                            </p>
+                            <p>Prize pool: ₹10,000 · ₹5,000 · ₹3,000</p>
+
+                        </div>
+
+                        <span class="history-status upcoming">
+                            Upcoming
+                        </span>
+
+                    </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- Edit Profile Modal -->
+
+    <div id="editProfileModal" class="edit-profile-modal" role="dialog" aria-modal="true" aria-labelledby="editProfileTitle">
+
+        <div class="edit-profile-box">
+
+            <button type="button" id="closeEditProfile" class="close-edit" aria-label="Close edit profile">
+                &times;
+            </button>
+
+
+            <h2 id="editProfileTitle">
+                Edit Profile
+            </h2>
+
+            <p class="edit-profile-description">Update the details shown on your Hackitt profile.</p>
+
+
+            <div class="edit-form-group">
+
+                <label for="editFirstName">
+                    First Name
+                </label>
+
+                <input
+                    type="text"
+                    id="editFirstName"
+                    placeholder="Enter first name">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editLastName">
+                    Last Name
+                </label>
+
+                <input
+                    type="text"
+                    id="editLastName"
+                    placeholder="Enter last name">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editEmail">
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="editEmail"
+                    placeholder="Enter email">
+
+            </div>
+
+
+            <div class="edit-form-group">
+
+                <label for="editSkill">
+                    Skill
+                </label>
+
+                <select id="editSkill">
+                    <option value="Frontend">Frontend</option>
+                    <option value="Backend">Backend</option>
+                    <option value="Design">Design</option>
+                    <option value="ML/Data">ML / Data</option>
+                    <option value="Mobile">Mobile</option>
+                </select>
+
+            </div>
+
+
+            <button
+                id="saveProfileBtn"
+                class="primary-btn">
+
+                Save Changes
+
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+
+        <p>
+            © 2026 Hackitt. Built for Hackathons.
+        </p>
+
+    </footer>
+
+
+    <script src="../js/api.js"></script>
+    <script src="../js/app.js"></script>
+    <script src="../js/student-hackathon-history.js"></script>
+
+</body>
+
+</html>
