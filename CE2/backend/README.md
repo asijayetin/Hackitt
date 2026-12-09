@@ -29,6 +29,8 @@ Never commit `.env` or send its contents in chat. The example file has placehold
 | PUT | `/api/hackathons/:id` | Organizer who owns the hackathon | Any editable fields from create; only before students join and while registration is open |
 | DELETE | `/api/hackathons/:id` | Organizer who owns the hackathon | —; also removes its teams and related team-change requests |
 | POST | `/api/hackathons/:id/join` | Student token | — |
+| DELETE | `/api/hackathons/:id/teams/:teamId/members/:studentId` | Owning organizer token | Removes a student from that team while keeping their event registration; student waits for reassignment |
+| POST | `/api/hackathons/:id/participants/:studentId/reassign` | Owning organizer token | Reassigns a removed student to a different team, creating one if needed |
 | PATCH | `/api/hackathons/:id/status` | Organizer token | `status`: `open` or `closed` |
 | PATCH | `/api/hackathons/:id/results` | Organizer token | `winners`: team IDs in 1st, 2nd, 3rd place order (close registration first) |
 | GET | `/api/participants` | Organizer token | — |

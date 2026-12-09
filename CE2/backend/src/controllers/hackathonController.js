@@ -3,7 +3,7 @@ const Team = require("../models/Team");
 const TeamChangeRequest = require("../models/TeamChangeRequest");
 const User = require("../models/User");
 const mongoose = require("mongoose");
-const { updateHackathonTeams } = require("../services/hackathonTeams");
+const { updateHackathonTeams, chooseTeam } = require("../services/hackathonTeams");
 
 async function listHackathons(req, res) {
     try {
@@ -37,6 +37,9 @@ async function listHackathons(req, res) {
             const assignedCount = eventTeams.reduce(function (total, team) {
                 return total + team.members.length;
             }, 0);
+            const assignedStudentIds = new Set(eventTeams.flatMap(function (team) {
+                return team.members.map(function (member) { return String(member.userId); });
+            }));
 
             return {
                 id: hackathon._id,
@@ -55,6 +58,18 @@ async function listHackathons(req, res) {
                 participantCount: hackathon.participants.length,
                 teamCount: eventTeams.length,
                 waitingCount: Math.max(hackathon.participants.length - assignedCount, 0),
+                waitingStudents: req.user.role === "organizer"
+                    ? hackathon.participants.filter(function (person) { return !assignedStudentIds.has(String(person.userId)); }).map(function (person) {
+                        return {
+                            id: person.userId,
+                            name: person.name,
+                            email: person.email,
+                            skill: person.skill || "General",
+                            removedFromTeam: (hackathon.teamExclusions || []).some(function (entry) { return String(entry.studentId) === String(person.userId); }),
+                            previousTeamId: (hackathon.teamExclusions || []).find(function (entry) { return String(entry.studentId) === String(person.userId); })?.fromTeamId
+                        };
+                    })
+                    : [],
                 joined: hackathon.participants.some(function (person) {
                     return String(person.userId) === req.user.id;
                 }),
@@ -66,13 +81,13 @@ async function listHackathons(req, res) {
                             name: team.name,
                             maxSize: team.maxSize,
                             members: team.members.map(function (member) {
-                                return { name: member.name, skill: member.skill || "General" };
+                                return { id: member.userId, email: member.email, name: member.name, skill: member.skill || "General" };
                             })
                         };
                     })
                     : myTeam
                         ? myTeam.members.map(function (member) {
-                            return { name: member.name, skill: member.skill || "General" };
+                                return { id: member.userId, email: member.email, name: member.name, skill: member.skill || "General" };
                         })
                         : []
             };
@@ -116,11 +131,19 @@ async function getHackathon(req, res) {
             participantCount: hackathon.participants.length,
             teamCount: teams.length,
             waitingCount: Math.max(hackathon.participants.length - teams.reduce(function (count, team) { return count + team.members.length; }, 0), 0),
+            waitingStudents: isOrganizerOwner
+                ? hackathon.participants.filter(function (person) {
+                    return !teams.some(function (team) { return team.members.some(function (member) { return String(member.userId) === String(person.userId); }); });
+                }).map(function (person) {
+                    const exclusion = (hackathon.teamExclusions || []).find(function (entry) { return String(entry.studentId) === String(person.userId); });
+                    return { id: person.userId, name: person.name, email: person.email, skill: person.skill || "General", removedFromTeam: Boolean(exclusion), previousTeamId: exclusion && exclusion.fromTeamId };
+                })
+                : [],
             joined: isParticipant,
             teamName: myTeam ? myTeam.name : null,
             teamMembers: isOrganizerOwner
                 ? teams.map(function (team) {
-                    return { id: team._id, name: team.name, maxSize: team.maxSize, members: team.members.map(function (member) { return { name: member.name, skill: member.skill || "General" }; }) };
+                    return { id: team._id, name: team.name, maxSize: team.maxSize, members: team.members.map(function (member) { return { id: member.userId, email: member.email, name: member.name, skill: member.skill || "General" }; }) };
                 })
                 : myTeam ? myTeam.members.map(function (member) { return { name: member.name, skill: member.skill || "General" }; }) : []
         });
@@ -363,4 +386,68 @@ async function saveHackathonResults(req, res) {
     }
 }
 
-module.exports = { listHackathons, getHackathon, createHackathon, updateHackathon, deleteHackathon, joinHackathon, updateHackathonStatus, saveHackathonResults };
+async function removeStudentFromHackathonTeam(req, res) {
+    try {
+        const { id, teamId, studentId } = req.params;
+        if (![id, teamId, studentId].every(mongoose.isValidObjectId)) {
+            return res.status(400).json({ message: "Invalid hackathon, team, or student ID" });
+        }
+        const hackathon = await Hackathon.findOne({ _id: id, organizerId: req.user.id });
+        if (!hackathon) return res.status(404).json({ message: "Hackathon not found" });
+        if (hackathon.status === "completed") return res.status(409).json({ message: "Completed hackathon teams cannot be changed" });
+        const participant = hackathon.participants.find(function (person) { return String(person.userId) === studentId; });
+        if (!participant) return res.status(404).json({ message: "Student is not registered for this hackathon" });
+        const team = await Team.findOne({ _id: teamId, hackathonId: hackathon._id });
+        if (!team) return res.status(404).json({ message: "Team not found in this hackathon" });
+        const isMember = team.members.some(function (member) { return String(member.userId) === studentId; });
+        if (!isMember) return res.status(404).json({ message: "Student is not a member of this team" });
+
+        team.members = team.members.filter(function (member) { return String(member.userId) !== studentId; });
+        await team.save();
+        hackathon.teamExclusions = (hackathon.teamExclusions || []).filter(function (entry) {
+            return String(entry.studentId) !== studentId;
+        });
+        hackathon.teamExclusions.push({ studentId: participant.userId, fromTeamId: team._id });
+        await TeamChangeRequest.deleteMany({
+            studentId,
+            $or: [{ currentTeamId: team._id }, { newTeamId: team._id }]
+        });
+        await hackathon.save();
+        res.json({ message: participant.name + " was removed from " + team.name + " and is still registered for the hackathon" });
+    } catch (error) {
+        res.status(500).json({ message: "Could not remove student from this team" });
+    }
+}
+
+async function reassignHackathonParticipant(req, res) {
+    try {
+        const { id, studentId } = req.params;
+        if (![id, studentId].every(mongoose.isValidObjectId)) return res.status(400).json({ message: "Invalid hackathon or student ID" });
+        const hackathon = await Hackathon.findOne({ _id: id, organizerId: req.user.id });
+        if (!hackathon) return res.status(404).json({ message: "Hackathon not found" });
+        if (hackathon.status === "completed") return res.status(409).json({ message: "Completed hackathon teams cannot be changed" });
+        const participant = hackathon.participants.find(function (person) { return String(person.userId) === studentId; });
+        if (!participant) return res.status(404).json({ message: "Student is not registered for this hackathon" });
+        const exclusion = (hackathon.teamExclusions || []).find(function (entry) { return String(entry.studentId) === studentId; });
+        if (!exclusion) return res.status(409).json({ message: "Student is not waiting for team reassignment" });
+        const teams = await Team.find({ hackathonId: hackathon._id, _id: { $ne: exclusion.fromTeamId } }).sort({ createdAt: 1 });
+        let assignedTeam = chooseTeam(teams, participant.skill);
+        if (!assignedTeam) {
+            assignedTeam = await Team.create({
+                hackathonId: hackathon._id,
+                name: "Team " + (await Team.countDocuments({ hackathonId: hackathon._id }) + 1),
+                maxSize: hackathon.maxTeamSize,
+                members: []
+            });
+        }
+        assignedTeam.members.push({ userId: participant.userId, name: participant.name, email: participant.email, skill: participant.skill });
+        await assignedTeam.save();
+        hackathon.teamExclusions = hackathon.teamExclusions.filter(function (entry) { return String(entry.studentId) !== studentId; });
+        await hackathon.save();
+        res.json({ message: participant.name + " was reassigned to " + assignedTeam.name, team: assignedTeam });
+    } catch (error) {
+        res.status(500).json({ message: "Could not reassign student" });
+    }
+}
+
+module.exports = { listHackathons, getHackathon, createHackathon, updateHackathon, deleteHackathon, joinHackathon, updateHackathonStatus, saveHackathonResults, removeStudentFromHackathonTeam, reassignHackathonParticipant };
