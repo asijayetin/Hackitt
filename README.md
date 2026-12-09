@@ -4,9 +4,9 @@ A hackathon management platform for students and organizers, organized for the e
 
 ## Repository structure
 
-- `CE1/` — original vanilla project: HTML pages, CSS, JavaScript, screenshots/assets, and the API client. Its backend API is the MVC project in `CE2/backend`.
+- `CE1/` — archived original vanilla project: HTML pages, CSS, JavaScript, screenshots/assets, and the API client.
 - `CE2/` — backend project: Express, MongoDB/Mongoose, authentication, MVC routes/controllers/models/services, and Thunder Client collection.
-- `FE/` — React conversion of the CE1 frontend, connected to the CE2 API.
+- `FE/` — the React frontend, connected to the CE2 API.
 
 ## Run CE2 API
 
@@ -14,18 +14,18 @@ A hackathon management platform for students and organizers, organized for the e
 2. Run `npm install` and `npm run dev` from `CE2/backend`.
 3. Verify `http://localhost:5000/api/health`.
 
-## Run React FE
+## Run React frontend
 
 1. Start the backend above.
 2. From `FE`, run `npm install` and `npm run dev`.
 3. Vite opens the React application. Set `VITE_API_URL` to change the API base URL; default is `http://localhost:5000/api`.
 4. Run `npm run build` in `FE` for production. The backend serves `FE/dist` at its root when the build exists.
 
-## Original CE1
+The production backend serves the React single-page app for frontend routes. The old `.html` page URLs continue to open the corresponding React screens.
 
-The original frontend files remain preserved under `CE1/Frontend`, `CE1/css`, and `CE1/js`. Open `CE1/Frontend/index.html` with Live Server. The original frontend is served alongside the API by the CE2 Express app for compatibility.
+## Archived CE1
 
-The Render blueprint is at `CE2/render.yaml`. The Netlify redirect config for the original CE1 static site is at `CE1/netlify.toml`.
+The original frontend files remain preserved under `CE1/Frontend`, `CE1/css`, and `CE1/js`; they are kept for reference and are no longer served by the backend. The Render blueprint is at `CE2/render.yaml`; the Netlify config builds and publishes the React app.
 
 ## Features
 
