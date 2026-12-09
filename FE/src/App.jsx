@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api } from './apiClient.js';
 import Workspace from './Workspace.jsx';
 
@@ -31,6 +31,11 @@ export default function App(){
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
  const go=next=>{setPage(next);location.hash=next;setNotice('')};
+ useEffect(()=>{
+  const syncPage=()=>setPage(initialPage());
+  window.addEventListener('hashchange',syncPage);
+  return()=>window.removeEventListener('hashchange',syncPage);
+ },[]);
  const flash=useCallback(message=>{setNotice(message);window.scrollTo({top:0,behavior:'smooth'})},[]);
  const logout=()=>{sessionStorage.clear();setUser(null);go('home')};
  async function auth(e){
