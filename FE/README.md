@@ -1,6 +1,6 @@
 # FE — Hackitt React Frontend
 
-React conversion of Hackitt CE1. It uses the existing CE2 REST API for login, signup, hackathon listing, joining events, and organizer event creation.
+React frontend for Hackitt. It uses the CE2 REST API for authentication, profile and participant management, hackathons, teams, and team-change requests. The old CE1 page URLs are mapped to their equivalent React screens when served by the backend.
 
 ## Run
 
