@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: hackitt-api
+    runtime: node
+    plan: free
+    buildCommand: cd CE2/backend && npm ci
+    startCommand: cd CE2/backend && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
