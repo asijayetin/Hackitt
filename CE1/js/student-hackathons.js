@@ -1,4 +1,7 @@
 const studentHackathonList = document.getElementById("studentHackathonList");
+const hackathonFilters = document.getElementById("hackathonFilters");
+let loadedHackathons = [];
+let selectedHackathonFilter = "all";
 
 function addText(parent, tag, text) {
     const element = document.createElement(tag);
@@ -15,17 +18,27 @@ function addPrize(prizes, place, amount) {
 }
 
 function renderStudentHackathons(hackathons) {
+    loadedHackathons = hackathons || [];
     studentHackathonList.innerHTML = "";
     studentHackathonList.classList.remove("hackathon-load-error");
-    if (!hackathons.length) {
+    const visibleHackathons = loadedHackathons.filter(function (hackathon) {
+        if (selectedHackathonFilter === "joined") return hackathon.joined;
+        if (selectedHackathonFilter === "available") return !hackathon.joined && hackathon.status === "open";
+        return true;
+    });
+    if (!visibleHackathons.length) {
         const empty = document.createElement("p");
         empty.className = "hackathon-empty-state";
-        empty.textContent = "No open hackathons right now. Check back later.";
+        empty.textContent = selectedHackathonFilter === "joined"
+            ? "You have not joined any hackathons yet."
+            : selectedHackathonFilter === "available"
+                ? "There are no new hackathons open to join right now."
+                : "No hackathons are available right now. Check back later.";
         studentHackathonList.appendChild(empty);
         return;
     }
 
-    hackathons.forEach(function (hackathon) {
+    visibleHackathons.forEach(function (hackathon) {
         const card = document.createElement("article");
         card.className = "hackathon-card";
         const heading = document.createElement("div");
@@ -33,7 +46,9 @@ function renderStudentHackathons(hackathons) {
         addText(heading, "h3", hackathon.name);
         const status = document.createElement("span");
         status.className = "hackathon-status " + (hackathon.joined ? "joined" : hackathon.status);
-        status.textContent = hackathon.status === "completed" ? "Completed" : hackathon.joined ? "Joined" : "Registration open";
+        status.textContent = hackathon.joined
+            ? (hackathon.teamName ? "Joined · " + hackathon.teamName : "Joined · Team pending")
+            : hackathon.status === "completed" ? "Completed" : hackathon.status === "closed" ? "Registration closed" : "Registration open";
         heading.appendChild(status);
         card.appendChild(heading);
         const description = document.createElement("p");
@@ -109,7 +124,7 @@ function renderStudentHackathons(hackathons) {
             const joinButton = document.createElement("button");
             joinButton.type = "button";
             joinButton.className = "primary-btn";
-            joinButton.textContent = "Join Hackathon";
+            joinButton.textContent = "Register & get a team";
             joinButton.addEventListener("click", async function () {
                 joinButton.disabled = true;
                 try {
@@ -124,6 +139,20 @@ function renderStudentHackathons(hackathons) {
             card.appendChild(joinButton);
         }
         studentHackathonList.appendChild(card);
+    });
+}
+
+if (hackathonFilters) {
+    hackathonFilters.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-filter]");
+        if (!button) return;
+        selectedHackathonFilter = button.dataset.filter;
+        hackathonFilters.querySelectorAll("[data-filter]").forEach(function (filterButton) {
+            const active = filterButton === button;
+            filterButton.classList.toggle("active", active);
+            filterButton.setAttribute("aria-pressed", String(active));
+        });
+        renderStudentHackathons(loadedHackathons);
     });
 }
 

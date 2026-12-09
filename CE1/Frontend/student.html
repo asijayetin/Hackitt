@@ -131,7 +131,12 @@
             <div class="dashboard-header">
                 <p class="small-heading">FIND YOUR NEXT EVENT</p>
                 <h2>Open Hackathons</h2>
-                <p>Join an event. Your team forms automatically when enough participants sign up.</p>
+                <p>Each hackathon is a separate event. Joined events show your assigned team; register for another event only if you want to participate in it.</p>
+            </div>
+            <div class="hackathon-filter-bar" id="hackathonFilters" aria-label="Filter hackathons">
+                <button type="button" class="active" data-filter="all" aria-pressed="true">All events</button>
+                <button type="button" data-filter="joined" aria-pressed="false">My joined events</button>
+                <button type="button" data-filter="available" aria-pressed="false">Open to join</button>
             </div>
             <div id="studentHackathonList" class="hackathon-list" aria-live="polite">Loading hackathons...</div>
         </section>
