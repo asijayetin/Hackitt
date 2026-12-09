@@ -3,7 +3,7 @@ services:
     name: hackitt-api
     runtime: node
     plan: free
-    buildCommand: cd CE2/backend && npm ci
+    buildCommand: cd CE2/backend && npm ci && cd ../../FE && npm ci && npm run build
     startCommand: cd CE2/backend && npm start
     healthCheckPath: /api/health
     envVars:
