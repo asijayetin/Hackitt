@@ -44,7 +44,7 @@ export default function App(){
   delete body.confirmPassword;
   try{const result=await api(page==='signup'?'/auth/signup':'/auth/login',{method:'POST',body:JSON.stringify(body)});
    if(result.token){sessionStorage.setItem('hackittToken',result.token);sessionStorage.setItem('currentUser',JSON.stringify(result.user));setUser(result.user);go('dashboard')}
-   else{flash('Account created successfully. Log in to continue.');go('login')}
+   else{go('login');flash('Account created successfully. Log in to continue.')}
   }catch(error){flash(error.message)}finally{setBusy(false)}
  }
  return <><header className="nav"><a className="brand" onClick={()=>go('home')}><span className="mark">H</span> hackitt</a><nav><a onClick={()=>go('home')}>Home</a><a href="#about">About</a><a href="#features">Features</a>{user&&<><a onClick={()=>go('dashboard')}>Dashboard</a><a onClick={()=>go('hackathons')}>Hackathons</a><a onClick={()=>go('teams')}>Teams</a>{user.role==='organizer'&&<a onClick={()=>go('participants')}>Participants</a>}{user.role==='student'&&<a onClick={()=>go('history')}>History</a>}<a onClick={()=>go('profile')}>Profile</a></>}</nav><div className="nav-actions">{user?<><span className="welcome">{user.firstName}</span><button className="outline" onClick={logout}>Log out</button></>:<><button className="outline" onClick={()=>go('login')}>Log in</button><button className="primary small" onClick={()=>go('signup')}>Get started</button></>}</div></header>
