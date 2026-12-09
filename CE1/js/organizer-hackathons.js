@@ -38,11 +38,64 @@ function renderOrganizerHackathons(hackathons) {
             const teamBox = document.createElement("div");
             teamBox.className = "hackathon-team-summary";
             addText(teamBox, "strong", team.name + " · " + team.members.length + "/" + team.maxSize);
-            addText(teamBox, "p", team.members.map(function (member) {
-                return member.name + " (" + member.skill + ")";
-            }).join(" · "));
+            team.members.forEach(function (member) {
+                const memberRow = document.createElement("div");
+                memberRow.className = "hackathon-member-row";
+                addText(memberRow, "span", member.name + " (" + (member.skill || "General") + ")");
+                if (member.id && hackathon.status !== "completed") {
+                    const removeButton = document.createElement("button");
+                    removeButton.type = "button";
+                    removeButton.className = "danger-btn";
+                    removeButton.textContent = "Remove from team";
+                    removeButton.addEventListener("click", async function () {
+                        if (!window.confirm("Remove " + member.name + " from " + team.name + "? They will stay registered and wait for reassignment.")) return;
+                        removeButton.disabled = true;
+                        try {
+                            const result = await apiRequest("/hackathons/" + hackathon.id + "/teams/" + team.id + "/members/" + member.id, { method: "DELETE" });
+                            alert(result.message);
+                            await loadOrganizerHackathons();
+                        } catch (error) {
+                            alert(error.message);
+                            removeButton.disabled = false;
+                        }
+                    });
+                    memberRow.appendChild(removeButton);
+                }
+                teamBox.appendChild(memberRow);
+            });
             card.appendChild(teamBox);
         });
+
+        if (hackathon.waitingStudents && hackathon.waitingStudents.length) {
+            const waitingBox = document.createElement("div");
+            waitingBox.className = "hackathon-team-summary hackathon-waiting-students";
+            addText(waitingBox, "strong", "Waiting for team reassignment");
+            hackathon.waitingStudents.forEach(function (student) {
+                const studentRow = document.createElement("div");
+                studentRow.className = "hackathon-member-row";
+                addText(studentRow, "span", student.name + " · " + (student.skill || "General") + (student.removedFromTeam ? " · removed from team" : ""));
+                if (student.id && hackathon.status !== "completed") {
+                    const reassignButton = document.createElement("button");
+                    reassignButton.type = "button";
+                    reassignButton.className = "secondary-btn";
+                    reassignButton.textContent = "Reassign to a team";
+                    reassignButton.addEventListener("click", async function () {
+                        reassignButton.disabled = true;
+                        try {
+                            const result = await apiRequest("/hackathons/" + hackathon.id + "/participants/" + student.id + "/reassign", { method: "POST" });
+                            alert(result.message);
+                            await loadOrganizerHackathons();
+                        } catch (error) {
+                            alert(error.message);
+                            reassignButton.disabled = false;
+                        }
+                    });
+                    studentRow.appendChild(reassignButton);
+                }
+                waitingBox.appendChild(studentRow);
+            });
+            card.appendChild(waitingBox);
+        }
 
         if (hackathon.status === "completed") {
             (hackathon.results || []).forEach(function (winner) {

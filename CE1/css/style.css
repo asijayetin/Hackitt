@@ -1850,3 +1850,4 @@ button.secondary-btn:hover {
 .hackathon-filter-bar button{padding:10px 15px;border:1px solid #26383a;border-radius:999px;background:#101719;color:#c4d0d0;cursor:pointer;font:inherit;font-size:14px}
 .hackathon-filter-bar button:hover,.hackathon-filter-bar button.active{border-color:#00d6e6;background:#06282b;color:#00e7f3}
 .student-hackathons-section .hackathon-status.joined{max-width:55%;text-align:center;line-height:1.35}
+.hackathon-member-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #ffffff12}.danger-btn{border:1px solid #8d514e;border-radius:6px;padding:7px 10px;background:#2a1415;color:#ffb5ad;cursor:pointer;font-size:12px}.danger-btn:hover{background:#401b1d}.danger-btn:disabled{opacity:.55;cursor:wait}
