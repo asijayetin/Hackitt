@@ -26,16 +26,12 @@ app.use("/api/hackathons", hackathonRoutes);
 app.use(express.static(path.join(__dirname, "../public")));
 
 const repositoryRoot = path.resolve(__dirname, "../../..");
-const legacyRoot = path.join(repositoryRoot, "CE1");
-app.use("/css", express.static(path.join(legacyRoot, "css")));
-app.use("/js", express.static(path.join(legacyRoot, "js")));
-app.use("/assets", express.static(path.join(legacyRoot, "assets")));
 const reactBuild = path.join(repositoryRoot, "FE", "dist");
 app.use(express.static(reactBuild));
-app.use(express.static(path.join(legacyRoot, "Frontend")));
-app.get("/", function (req, res) {
+app.get("*", function (req, res, next) {
+    if (req.path === "/api" || req.path.startsWith("/api/")) return next();
     res.sendFile(path.join(reactBuild, "index.html"), function (error) {
-        if (error) res.sendFile(path.join(legacyRoot, "Frontend", "index.html"));
+        if (error) next(error);
     });
 });
 
