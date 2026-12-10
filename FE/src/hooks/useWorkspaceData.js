@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../apiClient.js';
 
-export default function useWorkspaceData(section, user, onNotice) {
+export default function useWorkspaceData(section, user, onNotice, resourceId) {
   const [data, setData] = useState([]);
   const [profile, setProfile] = useState(user);
   const [busy, setBusy] = useState(false);
@@ -9,7 +9,10 @@ export default function useWorkspaceData(section, user, onNotice) {
   const load = useCallback(async () => {
     setBusy(true);
     try {
-      if (section === 'profile') {
+      if (section === 'event-details') {
+        if (!resourceId) throw new Error('Choose a hackathon to view its details.');
+        setData(await api(`/hackathons/${resourceId}`));
+      } else if (section === 'profile') {
         const result = await api('/auth/profile');
         setProfile(result.user);
       } else if (section === 'participants') {
@@ -38,7 +41,7 @@ export default function useWorkspaceData(section, user, onNotice) {
     } finally {
       setBusy(false);
     }
-  }, [section, user.role, onNotice]);
+  }, [section, user.role, onNotice, resourceId]);
 
   useEffect(() => { load(); }, [load]);
 

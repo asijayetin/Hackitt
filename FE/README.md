@@ -6,7 +6,7 @@ React frontend for Hackitt. It uses the CE2 REST API for authentication, profile
 
 - `src/main.jsx` starts the React application.
 - `src/App.jsx` handles navigation, authentication state, and page selection.
-- `src/pages/` contains the React UI for the home, login/signup, dashboard, hackathons, teams, participants, history, and profile screens.
+- `src/pages/` contains the React UI for the home, login/signup, dashboard, hackathon list and details, teams, participants, history, and profile screens.
 - `src/hooks/useWorkspaceData.js` shares API loading and form submission behavior without combining the page UI.
 - `src/components/WorkspaceUI.jsx` contains reusable cards, fields, buttons, loading, and empty-state components.
 - `src/apiClient.js` sends requests to the local API in development and the deployed CE2 API in production.

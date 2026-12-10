@@ -8,9 +8,10 @@ import TeamsPage from './pages/TeamsPage.jsx';
 import ParticipantsPage from './pages/ParticipantsPage.jsx';
 import HistoryPage from './pages/HistoryPage.jsx';
 import ProfilePage from './pages/ProfilePage.jsx';
+import EventDetailsPage from './pages/EventDetailsPage.jsx';
 
-const routes=['home','login','signup','dashboard','hackathons','teams','participants','history','profile'];
-const pageComponents={dashboard:DashboardPage,hackathons:HackathonsPage,teams:TeamsPage,participants:ParticipantsPage,history:HistoryPage,profile:ProfilePage};
+const routes=['home','login','signup','dashboard','hackathons','event-details','teams','participants','history','profile'];
+const pageComponents={dashboard:DashboardPage,hackathons:HackathonsPage,'event-details':EventDetailsPage,teams:TeamsPage,participants:ParticipantsPage,history:HistoryPage,profile:ProfilePage};
 const legacyRoutes={
  'index.html':'home',
  'login.html':'login',
@@ -27,7 +28,7 @@ const legacyRoutes={
  'profile-student.html':'profile'
 };
 function initialPage(){
- const hashRoute=window.location.hash.slice(1);
+ const hashRoute=window.location.hash.slice(1).split('?')[0];
  if(routes.includes(hashRoute))return hashRoute;
  const legacyPage=window.location.pathname.split('/').pop().toLowerCase();
  return legacyRoutes[legacyPage]||'home';
@@ -36,12 +37,13 @@ function initialPage(){
 export default function App(){
  const [user,setUser]=useState(()=>JSON.parse(sessionStorage.getItem('currentUser')||'null'));
  const [page,setPage]=useState(initialPage);
+ const [selectedHackathonId,setSelectedHackathonId]=useState(()=>new URLSearchParams(window.location.hash.split('?')[1]||'').get('id'));
  const [notice,setNotice]=useState('');
  const [busy,setBusy]=useState(false);
  const [menuOpen,setMenuOpen]=useState(false);
- const go=next=>{setPage(next);location.hash=next;setNotice('');setMenuOpen(false)};
+ const go=(next,params={})=>{setPage(next);setSelectedHackathonId(params.eventId||null);location.hash=params.eventId?`${next}?id=${encodeURIComponent(params.eventId)}`:next;setNotice('');setMenuOpen(false)};
  useEffect(()=>{
-  const syncPage=()=>setPage(initialPage());
+  const syncPage=()=>{setPage(initialPage());setSelectedHackathonId(new URLSearchParams(window.location.hash.split('?')[1]||'').get('id'))};
   window.addEventListener('hashchange',syncPage);
   return()=>window.removeEventListener('hashchange',syncPage);
  },[]);
@@ -59,6 +61,6 @@ export default function App(){
  const CurrentPage=pageComponents[page];
  return <><header className="nav"><a className="brand" onClick={()=>go('home')}>Hackitt</a><button type="button" className="mobile-menu-toggle outline" aria-label={menuOpen?'Close navigation':'Open navigation'} aria-expanded={menuOpen} aria-controls="primary-navigation" onClick={()=>setMenuOpen(open=>!open)}>{menuOpen?'×':'☰'}</button><nav id="primary-navigation" className={menuOpen?'mobile-open':''}><a onClick={()=>go('home')}>Home</a><a href="#about" onClick={()=>setMenuOpen(false)}>About</a><a href="#features" onClick={()=>setMenuOpen(false)}>Features</a>{user&&<><a onClick={()=>go('dashboard')}>Dashboard</a><a onClick={()=>go('hackathons')}>Hackathons</a><a onClick={()=>go('teams')}>Teams</a>{user.role==='organizer'&&<a onClick={()=>go('participants')}>Participants</a>}{user.role==='student'&&<a onClick={()=>go('history')}>History</a>}<a onClick={()=>go('profile')}>Profile</a><a className="mobile-auth-link" onClick={logout}>Log out</a></>}{!user&&<><a className="mobile-auth-link" onClick={()=>go('login')}>Log in</a><a className="mobile-auth-link" onClick={()=>go('signup')}>Get started</a></>}</nav><div className="nav-actions">{user?<><span className="welcome">{user.firstName}</span><button className="outline" onClick={logout}>Log out</button></>:<><button className="outline" onClick={()=>go('login')}>Log in</button><button className="primary small" onClick={()=>go('signup')}>Get started</button></>}</div></header>
  <main>{notice&&<div className="notice" role="status" aria-live="polite">{notice}<button aria-label="Dismiss notification" onClick={()=>setNotice('')}>×</button></div>}
- {page==='home'?<HomePage user={user} onNavigate={go}/>:['login','signup'].includes(page)?<AuthPage page={page} busy={busy} onSubmit={auth} onNavigate={go}/>:user&&CurrentPage?<CurrentPage user={user} onNotice={flash} onNavigate={go}/>:<section className="auth"><div className="auth-card"><p className="eyebrow">LOGIN REQUIRED</p><h1>Welcome to <span>Hackitt.</span></h1><p className="muted">Log in or create an account to open this page.</p><button className="primary" onClick={()=>go('login')}>Log in</button><button className="outline" onClick={()=>go('signup')}>Sign up</button></div></section>}
+ {page==='home'?<HomePage user={user} onNavigate={go}/>:['login','signup'].includes(page)?<AuthPage page={page} busy={busy} onSubmit={auth} onNavigate={go}/>:user&&CurrentPage?<CurrentPage user={user} onNotice={flash} onNavigate={go} eventId={selectedHackathonId}/>:<section className="auth"><div className="auth-card"><p className="eyebrow">LOGIN REQUIRED</p><h1>Welcome to <span>Hackitt.</span></h1><p className="muted">Log in or create an account to open this page.</p><button className="primary" onClick={()=>go('login')}>Log in</button><button className="outline" onClick={()=>go('signup')}>Sign up</button></div></section>}
  </main><footer><span>© 2026 Hackitt. Built for Hackathons.</span></footer></>
 }

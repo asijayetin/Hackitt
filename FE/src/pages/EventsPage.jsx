@@ -67,7 +67,7 @@ export default function EventsPage({ section, user, onNotice, onNavigate }) {
     </>}
 
     {(section !== 'dashboard' || !organizer) && <div className="event-grid" aria-busy={busy}>
-      {filteredEvents.map(event => <EventCard key={event.id} event={event} organizer={organizer} send={send} onNotice={onNotice} />)}
+      {filteredEvents.map(event => <EventCard key={event.id} event={event} organizer={organizer} send={send} onNotice={onNotice} onNavigate={onNavigate} />)}
     </div>}
     {(section !== 'dashboard' || !organizer) && busy && !filteredEvents.length && <Loading>Loading events…</Loading>}
     {(section !== 'dashboard' || !organizer) && !busy && !filteredEvents.length && <Empty>
@@ -116,7 +116,7 @@ function CreateHackathonForm({ send }) {
   </Card>;
 }
 
-function EventCard({ event, organizer, send, onNotice }) {
+function EventCard({ event, organizer, send, onNotice, onNavigate }) {
   const teams = event.teamMembers || [];
   const [winners, setWinners] = useState(['', '', '']);
 
@@ -138,6 +138,7 @@ function EventCard({ event, organizer, send, onNotice }) {
     </div>
     <p className="eyebrow">{event.participantCount || 0} PARTICIPANTS · {event.teamCount || 0} TEAMS</p>
     <h2>{event.name}</h2>
+    <button className="outline" onClick={() => onNavigate('event-details', { eventId: event.id })}>View full details</button>
     <p>{event.description}</p>
     <div className="event-meta">
       <span>Team size {event.minTeamSize}–{event.maxTeamSize}</span>
