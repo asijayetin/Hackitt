@@ -1,204 +1,167 @@
-# Hackitt
+# Hackitt | Hackathon & Team Management
 
-**Plan hackathons. Bring students together. Build balanced teams.**
+Hackitt helps students who register individually find a team for a hackathon. Organizers set the event rules, review team assignments and publish the winners. Students can see who they are working with, request a team change and return to their event history after the results are announced.
 
-Hackitt is a hackathon management platform for students and organizers. Organizers can create events, manage registrations, assign participants to teams, review team change requests, and publish results. Students can discover hackathons, join events, see their team, and follow event results.
+## Live project
 
-This repository contains the original vanilla frontend, an Express and MongoDB API, and a React frontend connected to that API.
+| Deployment | Open | What to look for |
+| --- | --- | --- |
+| **Frontend · Netlify** | **[Launch the React application](https://hackitt-team.netlify.app)** | Start here for the student and organizer dashboards. |
+| **Backend · Render** | **[Open the backend service](https://hackitt-api.onrender.com)** · **[Check the API response](https://hackitt-api.onrender.com/api/health)** | The service hosts the built React app at `/` and the Express API under `/api`. The health link returns JSON. |
 
-<p>
-  <img alt="React" src="https://img.shields.io/badge/React-Frontend-149eca?logo=react&logoColor=white">
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-Build%20tool-646CFF?logo=vite&logoColor=white">
-  <img alt="Node.js and Express" src="https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white">
-  <img alt="MongoDB and Mongoose" src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white">
-</p>
+## Project modules
 
-## Contents
+| Module | What it demonstrates | Where to review it |
+| --- | --- | --- |
+| **CE1 · Original frontend** | A multipage interface built with HTML, CSS and browser JavaScript. Forms and page scripts connect to the API through Fetch. | [CE1 walkthrough and screenshots](#ce1-original-frontend) |
+| **CE2 · Backend engineering** | Express routes, JWT authentication, role checks, MongoDB persistence and the team assignment algorithm. | [CE2 architecture, setup and sample requests](#ce2-backend-engineering) |
+| **FE · React frontend** | Role-specific pages, reusable components, state, effects and a custom hook for loading workspace data. | [React implementation and build guide](#fe-react-frontend) |
 
-- [Features](#features)
-- [Screenshots](#screenshots)
-- [Technology stack](#technology-stack)
-- [Repository structure](#repository-structure)
-- [Run locally](#run-locally)
-- [Environment variables](#environment-variables)
-- [Team assignment](#team-assignment)
-- [API overview](#api-overview)
-- [Deployment](#deployment)
+## From registration to results
 
-## Features
+1. **Create an event.** An organizer chooses team size limits, the initial team count, eligible skills and prize amounts.
+2. **Register as a student.** A student browses open events and joins one that matches their profile skill. Events without a skill requirement accept any skill.
+3. **Assign a team.** The first participants seed the starter teams. After that, the API chooses the smallest team with room. When two teams have the same size, it prefers the one with fewer members who share the incoming student's skill. If all teams are full, it creates another.
+4. **Manage changes.** Students can view teammates and request a change. Organizers can review requests or remove a student from a team while keeping their event registration for reassignment.
+5. **Publish results.** After closing registration, the organizer selects the winning teams. The event stores the ranks, prizes and winning member lists for the results view.
 
-### For students
+## CE1 Original frontend
 
-- Create an account, sign in, and update a profile and skill.
-- Browse hackathons, filter events, and register for open events.
-- View assigned teammates and request a team change.
-- See completed event results and prize information.
+The first version uses a separate HTML page for each screen. Shared styles and browser scripts connect the student and organizer pages to the API.
 
-### For organizers
-
-- Create and manage hackathons, team sizes, required skills, and prize amounts.
-- Review registrations, teams, and participant details.
-- Close or reopen registration and reassign participants when needed.
-- Review team change requests and publish event results.
-- Generate general teams and export the generated teams as CSV.
-
-### Team assignment
-
-When students register, Hackitt assigns them to teams with available capacity. It favors teams with fewer members and, when team sizes are equal, places a student with a skill that is less represented on the team. If every existing team is full, the API creates another team.
-
-## Screenshots
-
-The screenshots below show the archived CE1 interface included in this repository.
-
-| Organizer: create a hackathon | Organizer: manage participants |
+| Part | What to inspect |
 | --- | --- |
-| ![Create a hackathon](CE1/assets/screenshots/organizer-create-hackathon.png) | ![Registered participants](CE1/assets/screenshots/organizer-registered-participants.png) |
+| [HTML pages](CE1/Frontend/) | The landing page, login and signup forms, student and organizer dashboards, participant lists and profiles. |
+| [Stylesheets](CE1/css/) | Shared page and profile styles. |
+| [Browser scripts](CE1/js/) | Event browsing, participant management, team generation and student history. |
+| [API client](CE1/js/api.js) | Sends JSON using Fetch, attaches the session token to requests and reports API errors. |
+| [Screenshots](CE1/assets/screenshots/) | Six original views covering the organizer and student workflows. |
 
-| Student: browse and join events | Student: view team and request a change |
+## CE2 Backend engineering
+
+When a student selects **Join**, the Express API processes the request in the following order.
+
+| Stage | What happens |
 | --- | --- |
-| ![Open and joined hackathons](CE1/assets/screenshots/student-open-and-joined-hackathons.png) | ![Assigned team and change request](CE1/assets/screenshots/student-assigned-team-and-change-request.png) |
+| [Route](CE2/backend/src/routes/hackathonRoutes.js) | A student sends `POST /api/hackathons/:id/join`. |
+| [Middleware](CE2/backend/src/middleware/auth.js) | The API checks the bearer token and requires the student role. |
+| [Controller](CE2/backend/src/controllers/hackathonController.js) | The handler checks registration status and skill eligibility and records the participant. |
+| [Service](CE2/backend/src/services/hackathonTeams.js) | The assignment logic considers the starter team count, available capacity, current team size and skill distribution. |
+| [Models](CE2/backend/src/models/) | Event registration belongs to the hackathon. Team documents store the membership used by the dashboards. |
 
-## Technology stack
+For example, suppose two teams each have two members and one free place. A student lists **Backend** as their skill. If Team A already has a backend member and Team B has none, Team B gets the student. Team size takes priority whenever the sizes differ.
 
-| Area | Technologies |
+### Selected API endpoints
+
+| Method and path | Access | Purpose |
+| --- | --- | --- |
+| `GET /api/health` | Public | Check that the server responds. |
+| `POST /api/auth/login` | Public | Exchange email and password for a session token. |
+| `GET /api/auth/profile` | Signed-in user | Read the profile associated with the token. |
+| `POST /api/hackathons` | Organizer | Create an event with team and registration settings. |
+| `POST /api/hackathons/:id/join` | Student | Register for an eligible open event and trigger team assignment. |
+| `PATCH /api/hackathons/:id/results` | Event organizer | Record winning teams after registration closes. |
+
+Import the collection and local environment from the [Thunder Client folder](CE2/thunder-client/). Select **Hackitt Local**, sign in with the appropriate role and put the returned token in `organizerToken` or `studentToken`. Use the ID from your own event for event requests. Protected requests use `Authorization: Bearer <token>`.
+
+## FE React frontend
+
+| Source | Responsibility |
 | --- | --- |
-| React frontend (`FE/`) | React, Vite, JavaScript, Fetch API |
-| Backend (`CE2/backend/`) | Node.js, Express, Mongoose |
-| Database | MongoDB |
-| Authentication | JSON Web Tokens, bcryptjs password hashing |
-| Deployment configuration | Render, Netlify |
+| [App.jsx](FE/src/App.jsx) | Tracks the user and active page, handles login and logout, and maps URL hashes to screens. |
+| [Pages](FE/src/pages/) | Implements authentication, dashboards, hackathons, teams, participants, profiles and history. |
+| [Shared components](FE/src/components/WorkspaceUI.jsx) | Provides reusable interface elements for the workspace pages. |
+| [useWorkspaceData](FE/src/hooks/useWorkspaceData.js) | Loads data for the active section and user role. Refreshes it after successful changes. |
+| [API client](FE/src/apiClient.js) | Calls the Express API with Fetch and reads the session token from `sessionStorage` for authenticated requests. |
 
-## Repository structure
-
-```text
-Hackitt/
-├── CE1/                         # Archived vanilla frontend and screenshots
-│   ├── Frontend/                # HTML pages
-│   ├── assets/screenshots/      # Project screenshots
-│   ├── css/                     # Stylesheets
-│   └── js/                      # Frontend scripts and API client
-├── CE2/
-│   ├── backend/                 # Express API and MongoDB/Mongoose models
-│   │   └── src/
-│   │       ├── config/          # Database connection
-│   │       ├── controllers/     # Request handlers
-│   │       ├── middleware/      # Authentication middleware
-│   │       ├── models/          # Mongoose models
-│   │       ├── routes/          # API routes
-│   │       └── services/        # Team assignment logic
-│   ├── render.yaml              # Render Blueprint configuration
-│   └── thunder-client/          # API collection and local environment
-├── FE/                          # React frontend connected to the API
-├── netlify.toml                 # Netlify build and SPA routing configuration
-└── README.md
-```
+For a code walkthrough, start with login in `App.jsx`. After the API returns a token and user, the app saves both in session storage and opens the dashboard. Follow the next data request into the custom hook and API client to see how the chosen role affects the dashboard.
 
 ## Run locally
 
-### Requirements
+Use Node.js 22.13+ on the 22.x line or Node.js 24 LTS, npm and a reachable MongoDB database. The commands below use PowerShell.
 
-- Node.js LTS and npm
-- A MongoDB connection string, such as a MongoDB Atlas URI
+**Terminal 1 — API**
 
-### 1. Get the project
-
-```bash
+```powershell
 git clone https://github.com/asijayetin/Hackitt.git
-cd Hackitt
+cd Hackitt/CE2/backend
+npm ci
+Copy-Item .env.example .env
 ```
 
-### 2. Configure and start the API
+In the new `.env`, set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a private random value. Then run:
 
-In a terminal:
-
-```bash
-cd CE2/backend
-cp .env.example .env
-```
-
-Open `CE2/backend/.env` and set `MONGO_URI` and `JWT_SECRET` as described in [Environment variables](#environment-variables). Then install and start the API:
-
-```bash
-npm install
+```powershell
 npm run dev
 ```
 
-The API runs at `http://localhost:5000`. Check that it is responding:
+Open the [local health endpoint](http://localhost:5000/api/health). The expected response is `{"message":"Hackitt API is working"}`.
 
-```text
-http://localhost:5000/api/health
-```
+**Terminal 2 — React frontend** (start from the repository root)
 
-### 3. Start the React frontend
-
-In a second terminal, from the repository root:
-
-```bash
+```powershell
 cd FE
-npm install
+npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite, usually `http://localhost:5173`.
+Open the URL Vite prints. In development, React calls `http://localhost:5000/api` by default. To use a different API, set `VITE_API_URL` in `FE/.env.local` and restart Vite. For deployment settings, see the [Netlify configuration](netlify.toml) and [Render blueprint](CE2/render.yaml).
 
-To build the frontend for production:
+### Run the original CE1 interface
 
-```bash
-npm run build
+With Python installed, run this command from the repository root, then open the [CE1 landing page](http://localhost:8000/Frontend/index.html).
+
+```powershell
+py -m http.server 8000 --directory CE1
 ```
 
-The production files are generated in `FE/dist/`. Set `VITE_API_URL` if the API is hosted somewhere other than the frontend's configured default.
+CE1's API client points to Render. For a fully local demonstration, start the local API and set `API_URL` in [CE1/js/api.js](CE1/js/api.js) to `http://localhost:5000/api`.
 
-## Environment variables
+### Build and preview React
 
-Create `CE2/backend/.env` from `CE2/backend/.env.example`:
+From `FE/`, run `npm run build` followed by `npm run preview`. Vite writes the production files to `FE/dist/`. Netlify publishes that directory. The Render blueprint also builds the React app and starts Express. In production, React calls `https://hackitt-api.onrender.com/api` by default. Set `VITE_API_URL` before building to choose a different service.
 
-```env
-PORT=5000
-MONGO_URI=your_mongodb_connection_string
-JWT_SECRET=your_long_random_secret
-```
+## Suggested evaluation walkthrough
 
-For the React app, `VITE_API_URL` is optional. It must point to the API base URL, including `/api`, for example:
+Use a local event and two separate browser sessions so both dashboards stay signed in. As an organizer, create an event with one starter team and no required skills. In the student session, register for it and open **Teams**. Return to the organizer session, refresh the event and compare the member list. Close registration, select the team for first place and save the results. Return to the student session and open **History** to see the completed event.
 
-```env
-VITE_API_URL=http://localhost:5000/api
-```
+## Screenshot gallery
 
-Do not commit `.env` files or expose database credentials or JWT secrets.
+These six screenshots document the original **CE1 interface**. Select an image to open it at its original resolution.
 
-## Team assignment
+### 1. Create a hackathon
 
-For each hackathon, the API maintains teams with a maximum size. As participants join, it chooses a team with room, preferring a smaller team and then the team with fewer members of the participant's skill. If no team has space, a new team is created. Organizers can also reassign participants and handle team change requests.
+The organizer sets the event details and team rules.
 
-## API overview
+<a href="CE1/assets/screenshots/organizer-create-hackathon.png"><img src="CE1/assets/screenshots/organizer-create-hackathon.png" alt="Create a hackathon in the CE1 interface" width="100%"></a>
 
-All API endpoints use the `/api` base path. The main route groups are:
+### 2. Browse and join events
 
-| Route | Purpose |
-| --- | --- |
-| `/api/health` | Check API availability |
-| `/api/auth` | Sign up, log in, and manage the signed-in profile |
-| `/api/hackathons` | Create, browse, join, and manage hackathons and results |
-| `/api/participants` | Organizer participant management |
-| `/api/teams` | Team management, generation, and membership |
-| `/api/team-change-requests` | Submit and review team change requests |
+Students can distinguish events they have joined from events still open for registration.
 
-Protected routes expect the token returned by login or signup in the request header:
+<a href="CE1/assets/screenshots/student-open-and-joined-hackathons.png"><img src="CE1/assets/screenshots/student-open-and-joined-hackathons.png" alt="Browse and join events in the CE1 interface" width="100%"></a>
 
-```http
-Authorization: Bearer <token>
-```
+### 3. Review registered participants
 
-For the complete endpoint list and request fields, see [`CE2/backend/README.md`](CE2/backend/README.md). A Thunder Client collection and local environment are available in `CE2/thunder-client/`.
+The organizer can inspect the participant roster.
 
-## Deployment
+<a href="CE1/assets/screenshots/organizer-registered-participants.png"><img src="CE1/assets/screenshots/organizer-registered-participants.png" alt="Review registered participants in the CE1 interface" width="100%"></a>
 
-- **Render:** `CE2/render.yaml` defines the backend service, health check, and build configuration. Configure `MONGO_URI` for the service; the blueprint generates `JWT_SECRET`. The backend serves the built React frontend at its root URL and exposes the API under `/api`.
-- **Netlify:** `netlify.toml` builds and publishes the React frontend from `FE/`. Set `VITE_API_URL` to the deployed API base URL in the Netlify build environment.
+### 4. Inspect event teams
 
-The React application is the primary frontend and is served by both Render and Netlify. CE1 remains the archived vanilla frontend for evaluation reference.
+The organizer can review team assignments within a hackathon.
 
----
+<a href="CE1/assets/screenshots/organizer-hackathons-and-assigned-teams.png"><img src="CE1/assets/screenshots/organizer-hackathons-and-assigned-teams.png" alt="Inspect event teams in the CE1 interface" width="100%"></a>
 
-Built as an end-term evaluation project.
+### 5. View teammates and request a change
+
+A student can check their assignment and give a reason for requesting a different team.
+
+<a href="CE1/assets/screenshots/student-assigned-team-and-change-request.png"><img src="CE1/assets/screenshots/student-assigned-team-and-change-request.png" alt="View teammates and request a change in the CE1 interface" width="100%"></a>
+
+### 6. Review saved teams
+
+The organizer can return to previously saved team rosters.
+
+<a href="CE1/assets/screenshots/organizer-saved-teams.png"><img src="CE1/assets/screenshots/organizer-saved-teams.png" alt="Review saved teams in the CE1 interface" width="100%"></a>
+
