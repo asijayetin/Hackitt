@@ -1,0 +1,9 @@
+[build]
+  base = "."
+  command = "cd FE && npm ci && npm run build"
+  publish = "FE/dist"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
