@@ -17,7 +17,7 @@ body{background:radial-gradient(ellipse at 78% 18%,#062126 0,transparent 32%),#0
 @media(max-width:650px){.workspace-grid{grid-template-columns:1fr}.workspace-card{padding:17px}.event-detail>.event-banner{margin:-17px -17px 16px}.participant-row{align-items:flex-start;flex-direction:column}.inline-form>*{flex-basis:100%}.skill-options{display:grid;grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.nav{background:#050505ed}.hero{min-height:auto}.hero h1{font-size:48px}.features{background:#ffffff04}.mobile-menu-toggle{display:grid;place-items:center;min-width:42px;padding:8px;margin-left:auto}.nav-actions{display:none}.nav nav.mobile-open{display:flex;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px 4vw;background:#0c1119;border-bottom:1px solid #00e5ff55;box-shadow:0 12px 24px #0008}.nav nav.mobile-open a{padding:12px 0;border-bottom:1px solid #ffffff1c}.nav nav.mobile-open .mobile-auth-link{display:block}.event-team-member{align-items:flex-start;flex-direction:column}}
 /* Match the CE1 landing page structure while retaining the React interactions. */
-.nav{position:fixed;height:75px;padding:0 7%;justify-content:space-between;gap:24px;background:rgba(5,5,5,.94);backdrop-filter:blur(15px);z-index:1000}
+.nav{position:fixed;top:0;left:0;right:0;width:100%;height:75px;padding:0 7%;justify-content:space-between;gap:24px;background:rgba(5,5,5,.94);backdrop-filter:blur(15px);z-index:1000}
 .brand{font-size:28px;letter-spacing:-1px;font-weight:800}
 .nav nav{justify-content:flex-end;gap:30px;flex:1}
 .nav-actions{gap:14px}
