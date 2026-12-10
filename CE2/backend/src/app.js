@@ -23,14 +23,19 @@ app.use("/api/teams", teamRoutes);
 app.use("/api/team-change-requests", teamChangeRequestRoutes);
 app.use("/api/hackathons", hackathonRoutes);
 
-app.use(express.static(path.join(__dirname, "../public")));
-
 const repositoryRoot = path.resolve(__dirname, "../../..");
-const reactBuild = path.join(repositoryRoot, "FE", "dist");
-app.use(express.static(reactBuild));
+const ce1Root = path.join(repositoryRoot, "CE1");
+const ce1Frontend = path.join(ce1Root, "Frontend");
+
+// Keep the existing backend URL visually and functionally aligned with CE1.
+// The React conversion remains in FE/ for the end-term frontend requirement.
+app.use("/css", express.static(path.join(ce1Root, "css")));
+app.use("/js", express.static(path.join(ce1Root, "js")));
+app.use("/assets", express.static(path.join(ce1Root, "assets")));
+app.use(express.static(ce1Frontend));
 app.get("*", function (req, res, next) {
     if (req.path === "/api" || req.path.startsWith("/api/")) return next();
-    res.sendFile(path.join(reactBuild, "index.html"), function (error) {
+    res.sendFile(path.join(ce1Frontend, "index.html"), function (error) {
         if (error) next(error);
     });
 });

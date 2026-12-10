@@ -19,13 +19,13 @@ A hackathon management platform for students and organizers, organized for the e
 1. Start the backend above.
 2. From `FE`, run `npm install` and `npm run dev`.
 3. Vite opens the React application. Set `VITE_API_URL` to change the API base URL; default is `http://localhost:5000/api`.
-4. Run `npm run build` in `FE` for production. The backend serves `FE/dist` at its root when the build exists.
+4. Run `npm run build` in `FE` for production. The React app can be published separately; the Render backend URL serves the original CE1 `index.html` and keeps the API under `/api`.
 
-The production backend serves the React single-page app for frontend routes. The old `.html` page URLs continue to open the corresponding React screens.
+The backend serves the CE1 pages and their CSS/JavaScript/assets from the repository root so the Render URL matches the original project. The React conversion remains in `FE/` for the FE requirement.
 
 ## Archived CE1
 
-The original frontend files remain preserved under `CE1/Frontend`, `CE1/css`, and `CE1/js`; they are kept for reference and are no longer served by the backend. The Render blueprint is at `CE2/render.yaml`; the Netlify config builds and publishes the React app.
+The original frontend files remain under `CE1/Frontend`, `CE1/css`, and `CE1/js` and are served by the backend URL for the original presentation experience. The Render blueprint is at `CE2/render.yaml`; the Netlify config builds and publishes the React app.
 
 ## Features
 
