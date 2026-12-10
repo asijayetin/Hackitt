@@ -194,10 +194,10 @@ For the complete endpoint list and request fields, see [`CE2/backend/README.md`]
 
 ## Deployment
 
-- **Render:** `CE2/render.yaml` defines the backend service, health check, and build configuration. Configure `MONGO_URI` for the service; the blueprint generates `JWT_SECRET`. The backend serves the archived CE1 website at its root URL and exposes the API under `/api`.
+- **Render:** `CE2/render.yaml` defines the backend service, health check, and build configuration. Configure `MONGO_URI` for the service; the blueprint generates `JWT_SECRET`. The backend serves the built React frontend at its root URL and exposes the API under `/api`.
 - **Netlify:** `netlify.toml` builds and publishes the React frontend from `FE/`. Set `VITE_API_URL` to the deployed API base URL in the Netlify build environment.
 
-The React application and the archived CE1 website are separate frontend experiences in this repository. The Render backend URL serves CE1; Netlify is configured for the React app.
+The React application is the primary frontend and is served by both Render and Netlify. CE1 remains the archived vanilla frontend for evaluation reference.
 
 ---
 

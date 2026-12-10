@@ -1,5 +1,5 @@
-import Workspace from '../Workspace.jsx';
+import EventsPage from './EventsPage.jsx';
 
-export default function HackathonsPage(props) {
-  return <Workspace {...props} section="hackathons" />;
+export default function HackathonsPage({ user, onNotice, onNavigate }) {
+  return <EventsPage section="hackathons" user={user} onNotice={onNotice} onNavigate={onNavigate} />;
 }

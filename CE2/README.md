@@ -8,4 +8,4 @@ This folder contains the Express/MongoDB MVC backend and Thunder Client API coll
 2. Run `npm install`, then `npm run dev`.
 3. API health check: `http://localhost:5000/api/health`.
 
-The Express app serves the original CE1 pages, styles, scripts, and assets at the backend URL root. The `/api` routes remain available, and the React frontend source/build remains in `FE/`.
+The Express app serves the built React frontend at the backend URL root. API routes remain available under `/api`; the original CE1 frontend stays archived in `../CE1`.

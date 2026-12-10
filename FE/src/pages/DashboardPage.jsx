@@ -1,5 +1,5 @@
-import Workspace from '../Workspace.jsx';
+import EventsPage from './EventsPage.jsx';
 
-export default function DashboardPage(props) {
-  return <Workspace {...props} section="dashboard" />;
+export default function DashboardPage({ user, onNotice, onNavigate }) {
+  return <EventsPage section="dashboard" user={user} onNotice={onNotice} onNavigate={onNavigate} />;
 }

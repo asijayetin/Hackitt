@@ -1,5 +1,5 @@
-import Workspace from '../Workspace.jsx';
+import EventsPage from './EventsPage.jsx';
 
-export default function HistoryPage(props) {
-  return <Workspace {...props} section="history" />;
+export default function HistoryPage({ user, onNotice, onNavigate }) {
+  return <EventsPage section="history" user={user} onNotice={onNotice} onNavigate={onNavigate} />;
 }
